@@ -103,7 +103,7 @@
           <summary><span>01</span> Общие положения</summary>
           <div class="rule-content">
             <ul>
-              <li><strong>Название турнира:</strong> [College Dota 2 Cup 2026].</li>
+              <li><strong>Название турнира:</strong> College Dota 2 Cup 2026 .</li>
               <li><strong>Дисциплина:</strong> Dota 2 (ПК, актуальный патч в Steam).</li>
               <li><strong>Формат проведения:</strong> Онлайн (закрытое лобби в клиенте игры).</li>
               <li><strong>Цели турнира:</strong> популяризация киберспорта среди студентов, развитие командного взаимодействия и организация досуга.</li>
@@ -116,10 +116,10 @@
           <summary><span>02</span> Требования к участникам и регистрация</summary>
           <div class="rule-content">
             <ul>
-              <li><strong>Участники:</strong> к участию допускаются только студенты [Название колледжа] всех курсов и форм обучения.</li>
+              <li><strong>Участники:</strong> к участию допускаются только студенты Название колледжа всех курсов и форм обучения.</li>
               <li><strong>Состав команды:</strong> 5 основных игроков + до 2 запасных (опционально). Один игрок может выступать только за одну команду.</li>
               <li><strong>Аккаунты:</strong> личный аккаунт Steam с открытым профилем и историей матчей в Dota 2. Запрещена передача аккаунтов (аккшеринг) и игра со смурф-аккаунтов; при наличии блокировок VAC/Game Ban вопрос допуска решается судьёй индивидуально.</li>
-              <li><strong>Сроки регистрации:</strong> заявки подаёт капитан через форму ниже до [Дата и время]. Капитан отвечает за связь с судьями и информирование своей команды.</li>
+              <li><strong>Сроки регистрации:</strong> заявки подаёт капитан через форму ниже до Дата и время. Капитан отвечает за связь с судьями и информирование своей команды.</li>
             </ul>
           </div>
         </details>
@@ -186,7 +186,7 @@
           <div class="rule-content">
             <ul>
               <li>Призовые места распределяются по результатам финальных игр.</li>
-              <li>Команды, занявшие 1–3 места, награждаются [грамотами от администрации колледжа / призами / баллами активности].</li>
+              <li>Команды, занявшие 1–3 места, награждаются призовыми в виде 5000 рублей.</li>
             </ul>
           </div>
         </details>
@@ -287,7 +287,7 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Команда [Тег]</th>
+              <th>Команда Тег </th>
               <th>Основной состав и Steam</th>
               <th>Запасные</th>
             </tr>
@@ -301,10 +301,9 @@
       </div>
     </section>
   </main>
-
   <script>
-    // ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ ВЕБ-ПРИЛОЖЕНИЕ GOOGLE APPS SCRIPT
-    const SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1vd2GXDImG5iKwny7EV4w7KYYnnpv8fWkZsFANNac14U/edit?usp=sharing';
+    // ВСТАВЬТЕ СЮДА СВОЮ ССЫЛКУ /exec ВМЕСТО ЭТОГО ТЕКСТА:
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAPnHl5U14XzIP0Pt811BpbFOiDAOyQsKhdtogvprrVXONK1_ZxqMTgDvhQsKxPeH0/exec';
     const MAX_TEAMS = 16;
 
     let registeredTeams = [];
@@ -318,7 +317,6 @@
     const slotsCounter = document.getElementById('slots-counter');
     const teamsBadge = document.getElementById('teams-badge');
 
-    // Превращаем ссылку на Steam в кликабельную кнопку
     function formatPlayerWithSteamLink(rawText) {
       if (!rawText) return '';
       const escaped = String(rawText)
@@ -331,7 +329,6 @@
       );
     }
 
-    // Отрисовка таблицы и счётчиков
     function renderTeams() {
       const count = registeredTeams.length;
       const free = Math.max(0, MAX_TEAMS - count);
@@ -371,7 +368,6 @@
       }).join('');
     }
 
-    // Загрузка команд из Google Таблицы
     async function loadTeams() {
       if (!SCRIPT_URL.startsWith('http')) {
         teamsTbody.innerHTML = '<tr><td colspan="4">Укажите ссылку SCRIPT_URL в коде страницы для загрузки команд.</td></tr>';
@@ -387,7 +383,6 @@
       }
     }
 
-    // Показать / скрыть список команд
     toggleTeamsBtn.addEventListener('click', function () {
       teamsSection.classList.toggle('open');
       renderTeams();
@@ -396,11 +391,9 @@
       }
     });
 
-    // Обработка нажатия на "ЗАРЕГИСТРИРОВАТЬСЯ"
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
-      // Если места больше нет — выводим плашку "Мест нет"
       if (registeredTeams.length >= MAX_TEAMS) {
         noSpotsBanner.classList.add('visible');
         return;
@@ -415,6 +408,10 @@
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
           body: JSON.stringify(payload)
         });
         const result = await res.json();
@@ -423,6 +420,16 @@
           noSpotsBanner.classList.add('visible');
           await loadTeams();
         } else if (result.status === 'ok') {
+          if (form.action && form.action.includes('formspree.io')) {
+            fetch(form.action, {
+              method: 'POST',
+              body: formData,
+              headers: { 'Accept': 'application/json' }
+            }).catch(function (err) {
+              console.error('Ошибка Formspree:', err);
+            });
+          }
+
           form.reset();
           await loadTeams();
           teamsSection.classList.add('open');
@@ -437,7 +444,6 @@
       }
     });
 
-    // Загружаем список при открытии страницы
     loadTeams();
   </script>
 </body>

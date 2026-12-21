@@ -4,18 +4,75 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>College Dota 2 Cup — Регистрация</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .btn-secondary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid #444;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: #888;
+    }
+    .teams-section {
+      display: none;
+      margin-top: 24px;
+    }
+    .teams-section.open {
+      display: block;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    .teams-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+    .teams-table th,
+    .teams-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      vertical-align: top;
+    }
+    .teams-table a {
+      color: #ff4655;
+      text-decoration: underline;
+    }
+    .no-spots-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      border-radius: 8px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .no-spots-banner.visible {
+      display: block;
+    }
+    .player-line {
+      margin-bottom: 4px;
+    }
+  </style>
 </head>
 <body>
-
   <header class="hero">
     <div class="badge">SEASON 2026 • ONLINE</div>
     <h1>DOTA 2 <span>COLLEGE CUP</span></h1>
     <p class="subtitle">Студенческий киберспортивный турнир. Собери состав, займи линию и забери кубок.</p>
-
     <div class="stats-bar">
       <div class="stat-item">
         <span class="stat-label">Режим игры</span>
@@ -23,7 +80,7 @@
       </div>
       <div class="stat-item">
         <span class="stat-label">Слотов</span>
-        <span class="stat-value">16 команд</span>
+        <span class="stat-value" id="slots-counter">16 из 16 свободно</span>
       </div>
       <div class="stat-item">
         <span class="stat-label">Формат</span>
@@ -137,7 +194,7 @@
     </section>
 
     <!-- ФОРМА РЕГИСТРАЦИИ -->
-    <form id="reg-form" class="card" action="https://formspree.io/f/mljnpolk" method="POST">
+    <form id="reg-form" class="card">
       <div class="card-header">
         <h2>Заявка на участие</h2>
         <span class="step-tag">СОСТАВ 5 + 2</span>
@@ -148,7 +205,6 @@
           <span>Название команды</span>
           <input type="text" name="team" placeholder="Например: Radiant Students" required>
         </label>
-
         <label class="field">
           <span>Тег (2–5 символов)</span>
           <input type="text" name="tag" maxlength="5" placeholder="RSTD" required>
@@ -165,37 +221,11 @@
         <div class="roster-list">
           <div class="player-row">
             <span class="num">P1</span>
-            <input type="text" name="player_1" placeholder="Керри (Капитан): Ник / Группа / Ссылка на Steam" required>
+            <input type="text" name="player_1" placeholder="Керри (Капитан): Ник / Группа / https://steamcommunity.com..." required>
           </div>
-          <div class="player-row">
-            <span class="num">P2</span>
-            <input type="text" name="player_2" placeholder="Мидер: Ник / Группа / Ссылка на Steam" required>
-          </div>
-          <div class="player-row">
-            <span class="num">P3</span>
-            <input type="text" name="player_3" placeholder="Оффлейнер: Ник / Группа / Ссылка на Steam" required>
-          </div>
-          <div class="player-row">
-            <span class="num">P4</span>
-            <input type="text" name="player_4" placeholder="Саппорт 4: Ник / Группа / Ссылка на Steam" required>
-          </div>
-          <div class="player-row">
-            <span class="num">P5</span>
-            <input type="text" name="player_5" placeholder="Фулл-саппорт 5: Ник / Группа / Ссылка на Steam" required>
-          </div>
-        </div>
-      </div>
-
-      <div class="roster-box">
-        <div class="roster-title">Запасные игроки (необязательно)</div>
-        <div class="roster-list">
-          <div class="player-row">
-            <span class="num sub">S1</span>
-                        <input type="text" name="sub_1" placeholder="Запасной 1: Ник / Группа / Ссылка на Steam">
-          </div>
-          <div class="player-row">
+                    <div class="player-row">
             <span class="num sub">S2</span>
-            <input type="text" name="sub_2" placeholder="Запасной 2: Ник / Группа / Ссылка на Steam">
+            <input type="text" name="sub_2" placeholder="Запасной 2: Ник / Группа / https://steamcommunity.com...">
           </div>
         </div>
       </div>
@@ -205,9 +235,183 @@
         <span>Подтверждаю, что все игроки являются студентами колледжа и ознакомлены с регламентом</span>
       </label>
 
-      <button type="submit" class="btn-submit">ОТПРАВИТЬ ЗАЯВКУ</button>
+      <button type="submit" id="submit-btn" class="btn-submit">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+
+      <!-- Плашка, если все 16 мест заняты -->
+      <div id="no-spots-banner" class="no-spots-banner">
+        Мест нет! Все 16 слотов на турнир уже заняты.
+      </div>
+
+      <!-- Кнопка показа/скрытия списка команд -->
+      <button type="button" id="toggle-teams-btn" class="btn-secondary">
+        ПОКАЗАТЬ ЗАРЕГИСТРИРОВАННЫЕ КОМАНДЫ (0 / 16)
+      </button>
     </form>
+
+    <!-- БЛОК СО СПИСКОМ КОМАНД И STEAM-ПРОФИЛЯМИ -->
+    <section id="teams-section" class="card teams-section">
+      <div class="card-header">
+        <h2>Зарегистрированные команды</h2>
+        <span class="step-tag" id="teams-badge">0 ИЗ 16</span>
+      </div>
+      <div class="table-wrap">
+        <table class="teams-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Команда [Тег]</th>
+              <th>Основной состав и Steam</th>
+              <th>Запасные</th>
+            </tr>
+          </thead>
+          <tbody id="teams-tbody">
+            <tr>
+              <td colspan="4">Загрузка списка команд...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <script>
+    // ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ ВЕБ-ПРИЛОЖЕНИЕ GOOGLE APPS SCRIPT
+    const SCRIPT_URL = 'ВАША_ССЫЛКА_GOOGLE_APPS_SCRIPT';
+    const MAX_TEAMS = 16;
+
+    let registeredTeams = [];
+
+    const form = document.getElementById('reg-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const noSpotsBanner = document.getElementById('no-spots-banner');
+    const toggleTeamsBtn = document.getElementById('toggle-teams-btn');
+    const teamsSection = document.getElementById('teams-section');
+    const teamsTbody = document.getElementById('teams-tbody');
+    const slotsCounter = document.getElementById('slots-counter');
+    const teamsBadge = document.getElementById('teams-badge');
+
+    // Превращаем ссылку на Steam в кликабельную кнопку
+    function formatPlayerWithSteamLink(rawText) {
+      if (!rawText) return '';
+      const escaped = String(rawText)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(
+        /(https?:\/\/[^\s]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">Steam профиль</a>'
+      );
+    }
+
+    // Отрисовка таблицы и счётчиков
+    function renderTeams() {
+      const count = registeredTeams.length;
+      const free = Math.max(0, MAX_TEAMS - count);
+
+      slotsCounter.textContent = free + ' из ' + MAX_TEAMS + ' свободно';
+      teamsBadge.textContent = count + ' ИЗ ' + MAX_TEAMS;
+      toggleTeamsBtn.textContent = teamsSection.classList.contains('open')
+        ? 'СКРЫТЬ КОМАНДЫ (' + count + ' / ' + MAX_TEAMS + ')'
+        : 'ПОКАЗАТЬ ЗАРЕГИСТРИРОВАННЫЕ КОМАНДЫ (' + count + ' / ' + MAX_TEAMS + ')';
+
+      if (count === 0) {
+        teamsTbody.innerHTML = '<tr><td colspan="4">Пока нет зарегистрированных команд. Будьте первыми!</td></tr>';
+        return;
+      }
+
+      teamsTbody.innerHTML = registeredTeams.map(function (t, index) {
+        const mainPlayers = [t.player_1, t.player_2, t.player_3, t.player_4, t.player_5]
+          .filter(Boolean)
+          .map(function (p, i) {
+            return '<div class="player-line"><strong>P' + (i + 1) + ':</strong> ' + formatPlayerWithSteamLink(p) + '</div>';
+          })
+          .join('');
+
+        const subs = [t.sub_1, t.sub_2]
+          .filter(Boolean)
+          .map(function (s, i) {
+            return '<div class="player-line"><strong>S' + (i + 1) + ':</strong> ' + formatPlayerWithSteamLink(s) + '</div>';
+          })
+          .join('') || '—';
+
+        return '<tr>' +
+          '<td>' + (index + 1) + '</td>' +
+          '<td><strong>' + (t.team || '') + '</strong> [' + (t.tag || '') + ']</td>' +
+          '<td>' + mainPlayers + '</td>' +
+          '<td>' + subs + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // Загрузка команд из Google Таблицы
+    async function loadTeams() {
+      if (!SCRIPT_URL.startsWith('http')) {
+        teamsTbody.innerHTML = '<tr><td colspan="4">Укажите ссылку SCRIPT_URL в коде страницы для загрузки команд.</td></tr>';
+        return;
+      }
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        registeredTeams = Array.isArray(data) ? data : [];
+        renderTeams();
+      } catch (err) {
+        console.error('Ошибка загрузки:', err);
+      }
+    }
+
+    // Показать / скрыть список команд
+    toggleTeamsBtn.addEventListener('click', function () {
+      teamsSection.classList.toggle('open');
+      renderTeams();
+      if (teamsSection.classList.contains('open')) {
+        teamsSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+
+    // Обработка нажатия на "ЗАРЕГИСТРИРОВАТЬСЯ"
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      // Если места больше нет — выводим плашку "Мест нет"
+      if (registeredTeams.length >= MAX_TEAMS) {
+        noSpotsBanner.classList.add('visible');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'ОТПРАВКА...';
+
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === 'full') {
+          noSpotsBanner.classList.add('visible');
+          await loadTeams();
+        } else if (result.status === 'ok') {
+          form.reset();
+          await loadTeams();
+          teamsSection.classList.add('open');
+          renderTeams();
+          alert('Заявка успешно принята! Ваша команда добавлена в список.');
+        }
+      } catch (err) {
+        alert('Не удалось отправить заявку. Проверьте интернет или ссылку SCRIPT_URL.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ЗАРЕГИСТРИРОВАТЬСЯ';
+      }
+    });
+
+    // Загружаем список при открытии страницы
+    loadTeams();
+  </script>
 </body>
 </html>
 
